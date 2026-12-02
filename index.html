@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>งานวิจัย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#17212B; --muted:#5B6976; --line:#DDE3E9; --line-strong:#B7C1CB;
+  --warn:#B83227; --focus:#2F6FDE;
+  --s-protocol:#C3C7CB; --s-irb:#F4D03F; --s-collect:#62B0E6; --s-write:#B794DE; --s-review:#F29A4E; --s-pub:#5DBB8C;
+  --label-ink:#111417;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161B; --surface:#1A2129; --ink:#E6EBEF; --muted:#94A2AE; --line:#29333D; --line-strong:#3D4A56;
+    --warn:#FF7D6E; --focus:#7FA8FF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161B; --surface:#1A2129; --ink:#E6EBEF; --muted:#94A2AE; --line:#29333D; --line-strong:#3D4A56;
+  --warn:#FF7D6E; --focus:#7FA8FF; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,system-ui,sans-serif;font-size:16px;line-height:1.6}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 120px}
+
+header h1{font-family:"Bai Jamjuree","IBM Plex Sans Thai",sans-serif;font-weight:700;font-size:2rem;line-height:1.15;margin:0}
+header p{margin:4px 0 0;color:var(--muted)}
+
+/* pipeline: one syringe label per stage */
+.pipe{display:flex;gap:4px;margin:20px 0 6px}
+.seg{flex:1 1 0;min-width:58px;border:0;padding:10px 5px 8px;border-radius:3px;background:var(--c);color:var(--label-ink);text-align:left;cursor:pointer;position:relative}
+.seg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,transparent 2px 6px);border-radius:0 0 3px 3px}
+.seg b{display:block;font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:1.6rem;line-height:1}
+.seg span{display:block;font-size:.7rem;line-height:1.25;margin-top:4px;word-break:keep-all;overflow-wrap:normal}
+.pipe.filtering .seg:not([aria-pressed="true"]){opacity:.35}
+.pipe-note{display:flex;justify-content:space-between;align-items:center;min-height:32px;font-size:.85rem;color:var(--muted)}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--focus);cursor:pointer;font-size:.85rem}
+
+section{margin-top:22px}
+section h2{font-size:1rem;font-weight:600;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+section h2 small{color:var(--muted);font-weight:400}
+ul.list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+ul.list li+li{border-top:1px solid var(--line)}
+.row{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;cursor:pointer}
+.row:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.name{font-weight:600}
+.label{font-family:"Bai Jamjuree","IBM Plex Sans Thai",sans-serif;font-weight:700;font-size:.74rem;line-height:1;padding:4px 7px 4px 9px;border-radius:2px;background:var(--c);color:var(--label-ink);border-left:3px solid rgba(0,0,0,.35);white-space:nowrap}
+.wait{margin-left:auto;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.next{margin:4px 0 0}
+.next.empty{color:var(--muted);font-style:italic}
+.meta{margin:2px 0 0;font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.meta .stale{color:var(--warn);font-weight:500}
+.meta .check{color:var(--warn)}
+details summary{cursor:pointer;font-weight:600;padding:4px 0;margin-bottom:8px}
+details summary small{color:var(--muted);font-weight:400}
+.empty-state{background:var(--surface);border:1px dashed var(--line-strong);border-radius:8px;padding:24px 16px;color:var(--muted);text-align:center}
+.tools{margin-top:32px;padding-top:16px;border-top:1px solid var(--line)}
+.notice{margin:0 0 10px;font-size:.85rem;color:var(--muted)}
+.tool-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+.dock{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:flex-end;pointer-events:none}
+.dock-inner{max-width:720px;width:100%;margin:0 auto;display:flex;justify-content:flex-end}
+.add{pointer-events:auto;border:0;border-radius:999px;padding:12px 20px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+
+dialog.sheet{border:0;padding:0;width:100%;max-width:560px;max-height:92dvh;margin:auto auto 0;border-radius:14px 14px 0 0;background:var(--surface);color:var(--ink)}
+dialog.sheet::backdrop{background:rgba(10,14,18,.5)}
+@media (min-width:640px){dialog.sheet{margin:auto;border-radius:12px}}
+.sheet form{padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.sheet h3{margin:0;font-family:"Bai Jamjuree",sans-serif;font-size:1.3rem}
+.field{display:flex;flex-direction:column;gap:4px}
+.field>span,fieldset legend{font-size:.85rem;color:var(--muted)}
+.field input,.field textarea{background:var(--bg);border:1px solid var(--line-strong);border-radius:6px;padding:9px 10px;width:100%}
+.field textarea{resize:vertical}
+fieldset{border:0;margin:0;padding:0}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.choices input{position:absolute;opacity:0;pointer-events:none}
+.choices label{cursor:pointer}
+.choice-stage{font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:.85rem;padding:7px 10px;border-radius:3px;background:var(--c);color:var(--label-ink);opacity:.45;border-left:3px solid rgba(0,0,0,.35)}
+.choice-wait{font-size:.9rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line-strong)}
+.choices input:checked+.choice-stage{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.choices input:checked+.choice-wait{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.choices input:focus-visible+*{outline:2px solid var(--focus);outline-offset:2px}
+.history{font-size:.82rem;color:var(--muted);margin:0;padding-left:18px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border-radius:8px;padding:10px 16px;border:1px solid var(--line-strong);background:none;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.danger{margin-left:auto;color:var(--warn);border-color:transparent}
+.err{color:var(--warn);font-size:.85rem;margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>งานวิจัย</h1>
+    <p id="summary">กำลังโหลด…</p>
+  </header>
+  <div class="pipe" id="pipe" role="group" aria-label="กรองตามระยะ"></div>
+  <div class="pipe-note" id="pipeNote"></div>
+  <div id="sections"></div>
+  <footer class="tools">
+    <p class="notice" id="notice">ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ส่งออกไว้เป็นระยะเพื่อสำรองหรือย้ายเครื่อง</p>
+    <div class="tool-btns">
+      <button class="btn" type="button" id="exportBtn">ส่งออก .json</button>
+      <button class="btn" type="button" id="importBtn">นำเข้า .json</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </footer>
+</main>
+<div class="dock"><div class="dock-inner"><button class="add" id="addBtn" type="button">+ เพิ่มงาน</button></div></div>
+
+<dialog class="sheet" id="sheet">
+  <form id="form" method="dialog" novalidate>
+    <h3 id="sheetTitle">แก้ไขงาน</h3>
+    <label class="field"><span>ชื่องาน</span><input name="name" required autocomplete="off"></label>
+    <label class="field"><span>รายละเอียด (ไม่บังคับ)</span><input name="title" autocomplete="off"></label>
+    <fieldset><legend>ระยะ</legend><div class="choices" id="stageChoices"></div></fieldset>
+    <label class="field"><span>ขั้นต่อไป</span><textarea name="next" rows="2"></textarea></label>
+    <fieldset><legend>ตอนนี้รอใคร</legend><div class="choices" id="waitChoices"></div></fieldset>
+    <label class="field"><span>วารสารเป้าหมาย</span><input name="journal" autocomplete="off"></label>
+    <label class="field"><span>ผู้ร่วมวิจัย</span><input name="people" autocomplete="off"></label>
+    <label class="field"><span>บันทึก</span><textarea name="notes" rows="3"></textarea></label>
+    <div id="historyBox" hidden><span class="field"><span>ประวัติการเปลี่ยนระยะ</span></span><ol class="history" id="history"></ol></div>
+    <p class="err" id="formErr" hidden></p>
+    <div class="actions">
+      <button class="btn primary" type="submit" id="saveBtn">บันทึก</button>
+      <button class="btn" type="button" id="cancelBtn">ยกเลิก</button>
+      <button class="btn danger" type="button" id="deleteBtn">ลบงานนี้</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const STAGES = [
+  {id:"protocol", name:"โปรโตคอล", c:"var(--s-protocol)"},
+  {id:"irb",      name:"IRB",       c:"var(--s-irb)"},
+  {id:"collect",  name:"เก็บข้อมูล", c:"var(--s-collect)"},
+  {id:"write",    name:"วิเคราะห์/เขียน", c:"var(--s-write)"},
+  {id:"review",   name:"ส่งวารสาร", c:"var(--s-review)"},
+  {id:"pub",      name:"ตีพิมพ์",   c:"var(--s-pub)"}
+];
+const WAITS = [
+  {id:"me", name:"ฉัน"}, {id:"irb", name:"IRB"}, {id:"journal", name:"วารสาร"},
+  {id:"coauthor", name:"ผู้ร่วมวิจัย"}, {id:"grant", name:"ทุน"}, {id:"none", name:"ไม่มี"}
+];
+const OTHERS = ["irb","journal","coauthor","grant"];
+const stageOf = id => STAGES.find(s => s.id === id) || STAGES[0];
+const stageIdx = id => Math.max(0, STAGES.findIndex(s => s.id === id));
+const waitName = id => (WAITS.find(w => w.id === id) || WAITS.find(w => w.id === "none")).name;
+const DAY = 864e5;
+
+let projects = [];
+let stageFilter = null;
+let loaded = false;
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)){
+    if (v == null || v === false) continue;
+    if (k === "style") el.style.cssText = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()){
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+function daysSince(ms){ return ms ? Math.floor((Date.now() - ms) / DAY) : null; }
+function ago(ms){
+  const d = daysSince(ms);
+  if (d == null) return "";
+  if (d < 1) return "อัปเดตวันนี้";
+  if (d < 30) return `อัปเดต ${d} วันก่อน`;
+  if (d < 365) return `อัปเดต ${Math.floor(d/30)} เดือนก่อน`;
+  return `อัปเดต ${Math.floor(d/365)} ปีก่อน`;
+}
+function fmtDate(ms){
+  try { return new Date(ms).toLocaleDateString("th-TH", {day:"numeric", month:"short", year:"2-digit"}); }
+  catch { return ""; }
+}
+
+/* ---------- storage (this browser only) ---------- */
+const KEY = "research-tracker-v1";
+function initStore(){
+  let listeners = [];
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
+  const notify = arr => listeners.forEach(f => f(arr));
+  const write = arr => { localStorage.setItem(KEY, JSON.stringify(arr)); notify(arr); };
+  window.addEventListener("storage", e => { if (e.key === KEY) notify(read()); });
+  return {
+    read,
+    subscribe(cb){ listeners.push(cb); cb(read()); },
+    async save(p){ const arr = read().filter(x => x.id !== p.id); arr.push(p); write(arr); },
+    async remove(id){ write(read().filter(x => x.id !== id)); },
+    async replaceAll(arr){ write(arr); },
+    newId(){ return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  };
+}
+
+/* ---------- render ---------- */
+function render(){
+  const active = projects.filter(p => p.stage !== "pub");
+  const mine = active.filter(p => p.waiting === "me");
+  document.getElementById("summary").textContent = loaded
+    ? (projects.length ? `ถึงคิวฉัน ${mine.length} งาน จากที่ยังไม่ตีพิมพ์ ${active.length} งาน` : "ยังไม่มีงานในรายการ")
+    : "กำลังโหลด…";
+
+  const pipe = document.getElementById("pipe");
+  pipe.replaceChildren();
+  pipe.classList.toggle("filtering", !!stageFilter);
+  for (const s of STAGES){
+    const n = projects.filter(p => p.stage === s.id).length;
+    pipe.append(h("button", {
+      class:"seg", type:"button", style:`--c:${s.c};flex-grow:${Math.max(n,0.7)}`,
+      "aria-pressed": String(stageFilter === s.id),
+      "aria-label": `${s.name} ${n} งาน`,
+      onclick: () => { stageFilter = stageFilter === s.id ? null : s.id; render(); }
+    }, h("b", null, n), h("span", null, s.name)));
+  }
+  const note = document.getElementById("pipeNote");
+  note.replaceChildren(stageFilter
+    ? h("span", null, `แสดงเฉพาะระยะ${stageOf(stageFilter).name}`)
+    : h("span", null, "แตะแถบสีเพื่อกรองตามระยะ"));
+  if (stageFilter) note.append(h("button", {class:"linkbtn", type:"button", onclick:() => { stageFilter = null; render(); }}, "ดูทั้งหมด"));
+
+  const box = document.getElementById("sections");
+  box.replaceChildren();
+  if (!loaded) return;
+  if (!projects.length){
+    box.append(h("div", {class:"empty-state"}, "ยังไม่มีงานในเครื่องนี้ กด “นำเข้า .json” ด้านล่างเพื่อโหลดงานเดิม หรือกด “+ เพิ่มงาน” เพื่อเริ่มใหม่"));
+    return;
+  }
+  const pool = stageFilter ? projects.filter(p => p.stage === stageFilter) : projects;
+  const byOldest = (a,b) => (a.updatedAt||0) - (b.updatedAt||0);
+  const groups = [
+    {title:"ถึงคิวฉัน", hint:"เรียงจากที่ค้างนานสุด", items: pool.filter(p => p.stage !== "pub" && p.waiting === "me").sort(byOldest)},
+    {title:"รอคนอื่น", hint:"IRB วารสาร ผู้ร่วมวิจัย หรือทุน", items: pool.filter(p => p.stage !== "pub" && OTHERS.includes(p.waiting)).sort(byOldest)},
+    {title:"ยังไม่ระบุว่ารอใคร", hint:"", items: pool.filter(p => p.stage !== "pub" && !["me", ...OTHERS].includes(p.waiting)).sort(byOldest)}
+  ];
+  let shown = 0;
+  for (const g of groups){
+    if (!g.items.length) continue;
+    shown += g.items.length;
+    box.append(h("section", null,
+      h("h2", null, g.title, h("small", null, `${g.items.length} งาน${g.hint ? ", " + g.hint : ""}`)),
+      h("ul", {class:"list"}, g.items.map(p => h("li", null, rowFor(p))))
+    ));
+  }
+  const pubs = pool.filter(p => p.stage === "pub").sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  if (pubs.length){
+    shown += pubs.length;
+    const d = h("details", stageFilter === "pub" ? {open:true} : null,
+      h("summary", null, "ตีพิมพ์แล้ว ", h("small", null, `${pubs.length} งาน`)),
+      h("ul", {class:"list"}, pubs.map(p => h("li", null, rowFor(p)))));
+    box.append(h("section", null, d));
+  }
+  if (!shown) box.append(h("div", {class:"empty-state"}, `ไม่มีงานในระยะ${stageOf(stageFilter).name}`));
+}
+
+function rowFor(p){
+  const s = stageOf(p.stage);
+  const d = daysSince(p.updatedAt);
+  const stale = p.stage !== "pub" && p.waiting === "me" && d != null && d >= 21;
+  const waitingOther = p.stage !== "pub" && OTHERS.includes(p.waiting) && d != null && d >= 45;
+  return h("button", {class:"row", type:"button", onclick: () => openSheet(p)},
+    h("div", {class:"top"},
+      h("span", {class:"label", style:`--c:${s.c}`}, s.name),
+      h("span", {class:"name"}, p.name || "(ไม่มีชื่อ)"),
+      p.stage !== "pub" ? h("span", {class:"wait"}, `รอ${waitName(p.waiting)}`) : null
+    ),
+    p.stage !== "pub"
+      ? h("p", {class: "next" + (p.next ? "" : " empty")}, p.next || "ยังไม่ได้ระบุขั้นต่อไป")
+      : (p.title ? h("p", {class:"next"}, p.title) : null),
+    h("p", {class:"meta"},
+      p.journal ? h("span", null, p.journal) : null,
+      stale ? h("span", {class:"stale"}, `ค้างมา ${d} วัน`)
+            : waitingOther ? h("span", {class:"stale"}, `รอมา ${d} วันแล้ว ลองตามดู`)
+            : h("span", null, ago(p.updatedAt)),
+      p.check ? h("span", {class:"check"}, "ยังไม่ได้ยืนยันสถานะ") : null
+    )
+  );
+}
+
+/* ---------- sheet ---------- */
+const sheet = document.getElementById("sheet");
+const form = document.getElementById("form");
+let editing = null;
+let deleteArmed = false;
+const F = n => form.elements.namedItem(n);
+
+function buildChoices(){
+  const sc = document.getElementById("stageChoices");
+  sc.replaceChildren(...STAGES.map(s => h("label", null,
+    h("input", {type:"radio", name:"stage", value:s.id}),
+    h("span", {class:"choice-stage", style:`--c:${s.c}`}, s.name))));
+  const wc = document.getElementById("waitChoices");
+  wc.replaceChildren(...WAITS.map(w => h("label", null,
+    h("input", {type:"radio", name:"waiting", value:w.id}),
+    h("span", {class:"choice-wait"}, w.name))));
+}
+
+function openSheet(p){
+  editing = p || null;
+  deleteArmed = false;
+  const del = document.getElementById("deleteBtn");
+  del.textContent = "ลบงานนี้";
+  del.hidden = !p;
+  document.getElementById("sheetTitle").textContent = p ? "แก้ไขงาน" : "เพิ่มงานใหม่";
+  document.getElementById("formErr").hidden = true;
+  F("name").value = p?.name || "";
+  F("title").value = p?.title || "";
+  F("next").value = p?.next || "";
+  F("journal").value = p?.journal || "";
+  F("people").value = p?.people || "";
+  F("notes").value = p?.notes || "";
+  const st = p?.stage || "protocol";
+  form.querySelector(`input[name=stage][value="${st}"]`).checked = true;
+  const wt = WAITS.some(w => w.id === p?.waiting) ? p.waiting : (p ? "none" : "me");
+  form.querySelector(`input[name=waiting][value="${wt}"]`).checked = true;
+  const hist = (p?.history || []).slice().reverse();
+  const hb = document.getElementById("historyBox");
+  hb.hidden = !hist.length;
+  document.getElementById("history").replaceChildren(...hist.map(x => h("li", null, `${fmtDate(x.at)}  ${stageOf(x.stage).name}`)));
+  sheet.showModal();
+  if (!p) F("name").focus();
+}
+
+document.getElementById("addBtn").addEventListener("click", () => openSheet(null));
+document.getElementById("cancelBtn").addEventListener("click", () => sheet.close());
+sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = document.getElementById("formErr");
+  const name = F("name").value.trim();
+  if (!name){ err.textContent = "ใส่ชื่องานก่อนบันทึก"; err.hidden = false; F("name").focus(); return; }
+  const now = Date.now();
+  const stage = form.querySelector("input[name=stage]:checked").value;
+  const waiting = form.querySelector("input[name=waiting]:checked").value;
+  let history = (editing?.history || []).slice();
+  if (!editing || editing.stage !== stage) history.push({at: now, stage});
+  history = history.slice(-20);
+  const doc = {
+    id: editing?.id || store.newId(),
+    name, stage, waiting,
+    title: F("title").value.trim(),
+    next: F("next").value.trim(),
+    journal: F("journal").value.trim(),
+    people: F("people").value.trim(),
+    notes: F("notes").value.trim(),
+    check: false,
+    createdAt: editing?.createdAt || now,
+    updatedAt: now,
+    history
+  };
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = true; btn.textContent = "กำลังบันทึก…";
+  try { await store.save(doc); sheet.close(); }
+  catch (x) {
+    err.textContent = x && x.code === "quota_exceeded" ? "พื้นที่เก็บข้อมูลเต็ม ลบงานเก่าบางงานแล้วลองใหม่" : "บันทึกไม่สำเร็จ ลองอีกครั้ง";
+    err.hidden = false;
+  }
+  btn.disabled = false; btn.textContent = "บันทึก";
+});
+
+document.getElementById("deleteBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("deleteBtn");
+  if (!editing) return;
+  if (!deleteArmed){ deleteArmed = true; btn.textContent = "แตะอีกครั้งเพื่อยืนยันการลบ"; return; }
+  btn.disabled = true;
+  try { await store.remove(editing.id); sheet.close(); }
+  catch { const err = document.getElementById("formErr"); err.textContent = "ลบไม่สำเร็จ ลองอีกครั้ง"; err.hidden = false; }
+  btn.disabled = false;
+});
+
+/* ---------- export / import ---------- */
+function exportData(){
+  const blob = new Blob([JSON.stringify(store.read(), null, 1)], {type:"application/json"});
+  const a = h("a", {href: URL.createObjectURL(blob), download: `projects-${new Date().toISOString().slice(0,10)}.json`});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function isValid(arr){
+  return Array.isArray(arr) && arr.every(p => p && typeof p === "object" && typeof p.id === "string" && typeof p.name === "string");
+}
+document.getElementById("exportBtn").addEventListener("click", exportData);
+document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  const notice = document.getElementById("notice");
+  if (!file) return;
+  try {
+    const arr = JSON.parse(await file.text());
+    if (!isValid(arr)) throw new Error("bad");
+    const current = store.read();
+    if (current.length && !confirm(`นำเข้า ${arr.length} งาน แทนที่ ${current.length} งานที่มีอยู่ในเครื่องนี้?`)) return;
+    await store.replaceAll(arr);
+    notice.textContent = `นำเข้าแล้ว ${arr.length} งาน`;
+  } catch {
+    notice.textContent = "ไฟล์นี้ไม่ใช่ไฟล์ที่ส่งออกจากหน้านี้ ลองเลือกไฟล์ .json อีกครั้ง";
+  }
+});
+
+/* ---------- start ---------- */
+buildChoices();
+let store;
+try {
+  store = initStore();
+  store.subscribe(list => { projects = list; loaded = true; render(); });
+} catch {
+  loaded = true; render();
+  document.getElementById("notice").textContent = "เบราว์เซอร์นี้บันทึกข้อมูลไม่ได้ (อาจเปิดโหมดส่วนตัวอยู่)";
+}
+</script>
+</body>
+</html>
